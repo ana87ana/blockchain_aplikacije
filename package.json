@@ -1,13 +1,15 @@
 {
   "name": "blockchain_aplikacije",
   "version": "1.0.0",
-  "description": "- Članovi predlažu i biraju zajedničke aktivnosti poput filmskih večeri, knjižnog kluba, izleta i odlazaka na koncerte",
+  "description": "Aplikacija za predlaganje i glasanje o ekološkim inicijativama uz ZTN token na Ethereum Sepolia mreži",
   "main": "index.js",
   "directories": {
     "doc": "docs"
   },
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "compile": "hardhat compile",
+    "test": "hardhat test",
+    "deploy": "hardhat run scripts/deploy.js"
   },
   "repository": {
     "type": "git",

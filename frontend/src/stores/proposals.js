@@ -2,60 +2,7 @@ import { defineStore } from 'pinia'
 
 export const useProposalStore = defineStore('proposals', {
   state: () => ({
-    proposals: [
-      {
-        id: 1,
-        title: 'Filmska večer petkom',
-        description:
-          'Okupimo se jednom tjedno uz dobar film, grickalice i druženje nakon projekcije.',
-        category: 'Filmska večer',
-        status: 'active',
-        votesFor: 128,
-        votesAgainst: 34,
-        daysLeft: 3,
-        author: 'Mia K.',
-        initials: 'MK',
-      },
-      {
-        id: 2,
-        title: 'Pokrenimo knjižni klub',
-        description:
-          'Birajmo knjigu svakog mjeseca i nađimo se za opušten razgovor o pročitanom.',
-        category: 'Knjižni klub',
-        status: 'active',
-        votesFor: 96,
-        votesAgainst: 21,
-        daysLeft: 6,
-        author: 'Luka P.',
-        initials: 'LP',
-      },
-      {
-        id: 3,
-        title: 'Jednodnevni izlet u prirodu',
-        description:
-          'Provedimo dan zajedno na izletu, uz šetnju, istraživanje i zajednički ručak.',
-        category: 'Izleti',
-        status: 'active',
-        votesFor: 74,
-        votesAgainst: 18,
-        daysLeft: 9,
-        author: 'Sara B.',
-        initials: 'SB',
-      },
-      {
-        id: 4,
-        title: 'Zajedno na koncert',
-        description:
-          'Odaberimo koncert na koji ćemo otići kao ekipa i dogovorimo zajednički prijevoz.',
-        category: 'Koncerti',
-        status: 'ended',
-        votesFor: 183,
-        votesAgainst: 42,
-        daysLeft: 0,
-        author: 'Ivan R.',
-        initials: 'IR',
-      },
-    ],
+    proposals: [],
   }),
   getters: {
     activeCount: (state) =>
@@ -65,5 +12,41 @@ export const useProposalStore = defineStore('proposals', {
         (total, proposal) => total + proposal.votesFor + proposal.votesAgainst,
         0,
       ),
+  },
+  actions: {
+    async load(contract, account = '', currentTimestamp = Math.floor(Date.now() / 1000)) {
+      const count = Number(await contract.brojPrijedloga())
+      const now = currentTimestamp
+      const proposals = await Promise.all(
+        Array.from({ length: count }, async (_, index) => {
+          const id = BigInt(index + 1)
+          const [data, hasVoted] = await Promise.all([
+            contract.dohvatiPrijedlog(id),
+            account ? contract.jeGlasao(id, account) : false,
+          ])
+          const votesFor = Number(data.glasoviZa)
+          const votesAgainst = Number(data.glasoviProtiv)
+          const endsAt = Number(data.zavrsetakGlasanja)
+          const isActive = now < endsAt
+
+          return {
+            id: id.toString(),
+            title: data.naslov,
+            description: data.opis,
+            author: data.predlagatelj,
+            startedAt: Number(data.pocetakGlasanja),
+            endsAt,
+            status: isActive ? 'active' : 'ended',
+            votesFor,
+            votesAgainst,
+            daysLeft: Math.ceil(Math.max(0, endsAt - now) / 86400),
+            accepted: !isActive && votesFor > votesAgainst,
+            hasVoted,
+          }
+        }),
+      )
+
+      this.proposals = proposals.reverse()
+    },
   },
 })

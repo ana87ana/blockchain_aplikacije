@@ -30,7 +30,8 @@ body {
 }
 
 button,
-input {
+input,
+textarea {
   font: inherit;
 }
 
@@ -309,6 +310,124 @@ p {
 
 .transfer-error {
   color: #a33c34;
+}
+
+.contract-status {
+  padding: 0 0 28px;
+}
+
+.contract-status .wallet-state {
+  margin-bottom: 0;
+}
+
+.contract-status .transfer-message {
+  margin-top: 8px;
+}
+
+.proposal-form-section {
+  padding: 54px 0 24px;
+  border-bottom: 1px solid var(--line);
+  scroll-margin-top: 24px;
+}
+
+.action-form {
+  display: grid;
+  align-content: start;
+  gap: 14px;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--paper);
+}
+
+.action-form h3 {
+  margin: 0;
+  font-size: 17px;
+}
+
+.action-form textarea {
+  width: 100%;
+  min-height: 82px;
+  padding: 10px 11px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  outline: 0;
+  resize: vertical;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 400;
+}
+
+.action-form textarea:focus {
+  border-color: var(--green);
+}
+
+.action-form .primary-button {
+  justify-content: center;
+  width: fit-content;
+}
+
+.action-form button:disabled,
+.proposal-actions button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.proposal-create-form {
+  max-width: 720px;
+  margin-top: 22px;
+}
+
+.proposal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.proposal-actions .primary-button,
+.proposal-actions .outline-button {
+  min-height: 36px;
+  font-size: 12px;
+}
+
+.proposal-author {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.form-hint {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.token-section,
+.admin-section {
+  padding: 52px 0 24px;
+  border-top: 1px solid var(--line);
+}
+
+.inline-action-form {
+  grid-template-columns: minmax(0, 1fr) 180px auto;
+  align-items: end;
+  margin-top: 20px;
+}
+
+.admin-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 20px;
+}
+
+.action-feedback {
+  margin: 14px 0 0;
+  color: var(--green-dark);
+  font-size: 14px;
+  line-height: 1.5;
 }
 
 .transfer-message a {
@@ -728,6 +847,14 @@ p {
   .transfer-button {
     grid-column: 1 / -1;
   }
+
+  .inline-action-form {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .inline-action-form .primary-button {
+    grid-column: 1 / -1;
+  }
 }
 
 @media (max-width: 520px) {
@@ -792,6 +919,15 @@ p {
   }
 
   .transfer-button {
+    grid-column: auto;
+  }
+
+  .inline-action-form,
+  .admin-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .inline-action-form .primary-button {
     grid-column: auto;
   }
 

@@ -1,8 +1,8 @@
-import { BrowserProvider, isAddress, parseEther } from 'ethers'
+import { BrowserProvider } from 'ethers'
 
 export const SEPOLIA_CHAIN_ID = 11155111n
 
-function getInjectedProvider() {
+export function getProvider() {
   if (!window.ethereum) {
     throw new Error('MetaMask nije pronađen. Instaliraj MetaMask i pokušaj ponovno.')
   }
@@ -15,7 +15,7 @@ export function isMetaMaskAvailable() {
 }
 
 export async function getWalletState() {
-  const provider = getInjectedProvider()
+  const provider = getProvider()
   const [accounts, network] = await Promise.all([
     provider.send('eth_accounts', []),
     provider.getNetwork(),
@@ -28,7 +28,7 @@ export async function getWalletState() {
 }
 
 export async function connectWallet() {
-  const provider = getInjectedProvider()
+  const provider = getProvider()
   const accounts = await provider.send('eth_requestAccounts', [])
   const network = await provider.getNetwork()
 
@@ -51,32 +51,6 @@ export async function switchToSepolia() {
   return (await getWalletState()).chainId
 }
 
-export async function sendSepoliaEth(recipient, amount) {
-  const provider = getInjectedProvider()
-  const network = await provider.getNetwork()
-
-  if (network.chainId !== SEPOLIA_CHAIN_ID) {
-    throw new Error('Za slanje transakcije prebaci MetaMask na Sepolia mrežu.')
-  }
-  if (!isAddress(recipient.trim())) {
-    throw new Error('Unesi valjanu Ethereum adresu kolege.')
-  }
-
-  let value
-  try {
-    value = parseEther(amount.trim())
-  } catch {
-    throw new Error('Unesi valjan iznos ETH-a s najviše 18 decimalnih mjesta.')
-  }
-  if (value <= 0n) {
-    throw new Error('Iznos mora biti veći od 0.')
-  }
-
-  const signer = await provider.getSigner()
-  const transaction = await signer.sendTransaction({
-    to: recipient.trim(),
-    value,
-  })
-
-  return transaction.hash
+export async function getSigner() {
+  return getProvider().getSigner()
 }

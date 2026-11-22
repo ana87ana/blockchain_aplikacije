@@ -1,4 +1,4 @@
-# Blockchain projekt
+# Zeleni glas
 
 ### Autor: Ana Rogalo
 
@@ -6,9 +6,35 @@
 
 ### Godina: 2. godina
 
-### Aplikacija Kluba mladih:
-    - Članovi predlažu i biraju zajedničke aktivnosti poput filmskih večeri, knjižnog kluba, izleta i odlazaka na koncerte
+Članovi udruge za zaštitu okoliša predlažu ekološke inicijative i glasaju o njima. Žeton ZTN služi za glasanje, a aplikacija koristi Ethereum Sepolia mrežu.
 
-## Slanje ETH-a putem frontenda
+## Pametni ugovor
 
-Frontend se pokreće iz mape `frontend/` naredbom `npm run dev`. Povezivanje MetaMaska i slanje transakcija obrađuje `ethers` v6 u `frontend/src/wallet.js`. U pregledniku s instaliranim MetaMaskom odaberi **Poveži novčanik**, prebaci se na mrežu **Sepolia**, zatim unesi adresu primatelja i iznos testnog ETH-a. Svaku transakciju potrebno je pregledati i potvrditi u MetaMasku; za nju je potreban i Sepolia ETH za naknadu mreže. Transakcije se mogu provjeriti na Sepolia Etherscanu.
+Ugovor `ZTN` objedinjuje ERC-20 token i modul inicijativa. Administrator dodjeljuje 10 ZTN nakon potvrde sudjelovanja, može napraviti dodatnu dodjelu uz razlog i zasebno odobrava svaki prijenos. Svaki član može glasati jednom po inicijativi unutar sedam dana, uz potrošnju 1 ZTN.
+
+Instaliraj ovisnosti i pokreni testove/kompilaciju iz korijena projekta:
+
+```sh
+npm install
+npm test
+npm run compile
+```
+
+Za lokalnu objavu pokreni Hardhat čvor u jednom terminalu (`npx hardhat node`), a zatim u drugom:
+
+```sh
+npm run deploy -- --network localhost
+```
+
+Skripta ispisuje adresu ugovora i administratorsku adresu. Za objavu na Sepoliji konfiguriraj RPC i koristi lokalno odobren način potpisivanja transakcija, zatim pokreni `npm run deploy -- --network sepolia`. Tajne podatke nikad ne stavljaj u repozitorij ni frontend.
+
+## Frontend
+
+Frontend koristi Vue 3, Pinia, Vite i ethers v6. U `frontend/` instaliraj ovisnosti, postavi adresu objavljenog ugovora u lokalnu varijablu okruženja `VITE_ZTN_CONTRACT_ADDRESS`, a zatim pokreni:
+
+```sh
+npm install
+npm run dev
+```
+
+Poveži MetaMask na Ethereum Sepolia. Sučelje učitava prijedloge i stanje tokena s ugovora te omogućuje predlaganje, glasanje, prijenose ZTN-a i administratorske radnje. Za svaku transakciju potreban je Sepolia ETH za mrežnu naknadu.

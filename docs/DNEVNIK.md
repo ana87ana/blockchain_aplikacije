@@ -97,5 +97,9 @@ gasa od objave?
 - Što bi se dogodilo s ugovorom da sad ugasim npx hardhat node?
   Ugovor i njegovo stanje nestali bi s ugašenom privremenom lokalnom mrežom, ali ugovor objavljen na Sepoliji ne bi bio pogođen.
 
-
+## T4.5 — Popravljanje prijašnjih pogrešaka
+- Cilj: Popraviti sve greške sa prijašnjih termina i nadopuniti sve nedostatke s termina
+- Najkorisniji prompt (kopiran u cijelosti): ispravi sve datoteke da imaju iste funkcije i da sve rade ispravno, samo da sad odgovaraju sa novim spec.md sadržajem, jedino ne diraj dnevnik.md datoteku
+- Popravak: Promjena teme
+- Nadopuna: Nadopunjeni kriteriji tokena
 
