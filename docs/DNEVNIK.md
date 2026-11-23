@@ -115,4 +115,3 @@ gasa od objave?
   - `npm test`: `24 passing`.
 - Commit:
 
-- Usporedi s Dijelom 1:
