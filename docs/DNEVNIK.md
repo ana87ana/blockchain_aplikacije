@@ -124,6 +124,6 @@ gasa od objave?
   slot 4: 0x5a544e0000000000000000000000000000000000000000000000000000000006
   slot 5: 0x000000000000000000000000f39fd6e51aad88f6f4ce6ab8827279cfffb92266
 - Privatnost: Lozinke, kodove za popust i osobne podatke ne spremam u ugovor jer je stanje blockchaina javno čitljivo, čak i za varijable označene kao `private`.
-- Commit:
+- Commit: f00da12416c83f53e0eb9d9c3191d6aea4bafa40
 
 
