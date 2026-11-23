@@ -113,5 +113,17 @@ gasa od objave?
   - Prije popravka, `npx hardhat test test\Sigurnost.test.js`: `0 passing`, `1 failing`; očekivana poruka `Samo posiljatelj moze izvrsiti prijenos.`, ali transakcija se nije vratila pogreškom.
   - Nakon popravka, isti test: `1 passing`.
   - `npm test`: `24 passing`.
+- `npx hardhat run scripts\tajne.js`:
+  - Slotovi 0–2 su nule: mapiranja stanja računa i dozvola te ukupna količina tokena još nemaju upisane vrijednosti.
+  - Slot 3 sadrži naziv `Žeton` (UTF-8 bajtovi `c5bd65746f6e`); slot 4 sadrži oznaku `ZTN` (`5a544e`).
+  - Slot 5 sadrži adresu administratora; ovaj ugovor nema `owner` varijablu.
+  slot 0: 0x0000000000000000000000000000000000000000000000000000000000000000
+  slot 1: 0x0000000000000000000000000000000000000000000000000000000000000000
+  slot 2: 0x0000000000000000000000000000000000000000000000000000000000000000
+  slot 3: 0xc5bd65746f6e000000000000000000000000000000000000000000000000000c
+  slot 4: 0x5a544e0000000000000000000000000000000000000000000000000000000006
+  slot 5: 0x000000000000000000000000f39fd6e51aad88f6f4ce6ab8827279cfffb92266
+- Privatnost: Lozinke, kodove za popust i osobne podatke ne spremam u ugovor jer je stanje blockchaina javno čitljivo, čak i za varijable označene kao `private`.
 - Commit:
+
 
