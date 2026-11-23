@@ -119,7 +119,8 @@ contract ZTN is ERC20, I_app_klub_mladih_Token, I_app_klub_mladih_Modul {
     }
 
     function transferFrom(address from, address to, uint256 value) public override(ERC20, IERC20) returns (bool) {
-        return super.transferFrom(from, to, value);
+        require(msg.sender == from, "Samo posiljatelj moze izvrsiti prijenos.");
+        return super.transfer(to, value);
     }
 
     function potvrdiSudjelovanje(address clan, uint256 inicijativaId) external override {

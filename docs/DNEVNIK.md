@@ -103,3 +103,16 @@ gasa od objave?
 - Popravak: Promjena teme
 - Nadopuna: Nadopunjeni kriteriji tokena
 
+## T5 — Pregled koda i sigurnosti(23.11.2026.)
+- Cilj termina: Napisati napadački test za prihvaćeni nalaz `transferFrom`, dokazati da pada prije popravka, zatim popraviti ugovor i ponovno pokrenuti sve testove.
+- Najkorisniji prompt: Za prihvaćeni nalaz napiši napadački test prije popravka, zabilježi njegov pad, popravi ugovor, pokreni isti test i cijeli skup testova te zabilježi rezultate.
+- Što je AI napravio dobro: S1 je prvo pokrenut nad ranjivim kodom i pao jer je napadački `transferFrom` uspio; nakon popravka isti test prolazi.
+- Što je AI napravio drugačije nego što sam očekivao: `transferFrom` sada dopušta izvršenje samo pošiljatelju; prijenos ide kroz postojeću provjeru administratorskog odobrenja.
+- Što sam dodao u AGENTS.md: Ništa.
+- Provjera:
+  - Prije popravka, `npx hardhat test test\Sigurnost.test.js`: `0 passing`, `1 failing`; očekivana poruka `Samo posiljatelj moze izvrsiti prijenos.`, ali transakcija se nije vratila pogreškom.
+  - Nakon popravka, isti test: `1 passing`.
+  - `npm test`: `24 passing`.
+- Commit:
+
+- Usporedi s Dijelom 1:
