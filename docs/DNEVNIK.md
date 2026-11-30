@@ -127,17 +127,41 @@ gasa od objave?
 - Commit: f00da12416c83f53e0eb9d9c3191d6aea4bafa40
 
 ## T6 — Objava na Sepoliji(30.11.2026.)
-- Cilj termina: 
-- Najkorisniji prompt (kopiran u cijelosti): 
-- Što je AI napravio dobro: 
-- Što je AI napravio drugačije nego što sam očekivao: 
-- Što sam dodao u AGENTS.md: 
-- Provjera: 
+- Cilj termina: Objaviti token na Sepoliji
+- Najkorisniji prompt (kopiran u cijelosti): prompt gdje pitam da mi se objasni greška tijekom objave tokena 
+- Što je AI napravio dobro: Dobro je objasnio greške
+- Što je AI napravio drugačije nego što sam očekivao: Pokušavao je mijenjati kod umjesto da je samo objasnio greške
+- Što sam dodao u AGENTS.md: Ništa 
+- Provjera: npx hardhat test
 - Commit: 
 
 ### Objava na Sepoliji
 - Token: `0xfdC049BF4F9263753ee71fe3b7D9C0D3d56D281f` ([Etherscan](https://sepolia.etherscan.io/address/0xfdC049BF4F9263753ee71fe3b7D9C0D3d56D281f))
-- Transakcija objave: [0x8c1c6d78e3403f9926ebe77a666023443f74ea200e35a0e4a1b94](https://sepolia.etherscan.io/address/0x8c1c6d78e3403f9926ebe77a666023443f74ea200e35a0e4a1b94)
+- Transakcija objave: [0x8c1c6d78e3403f9926ebe77a666023443f74ea200e35a0e4a1b942016202e2dd](https://sepolia.etherscan.io/tx/0x8c1c6d78e3403f9926ebe77a666023443f74ea200e35a0e4a1b942016202e2dd)
 - Prva dodjela bodova: [0x3aa034433e45943bf304d1d7820b187195cc408d48fec1553d839631c3a67d42](https://sepolia.etherscan.io/tx/0x3aa034433e45943bf304d1d7820b187195cc408d48fec1553d839631c3a67d42)
+
+| Polje na Etherscanu | Što znači | Tvoja vrijednost |
+|---|---|---|
+| Status | Uspjela ili pala | Success |
+| Block | Broj bloka | 12242509 |
+| From | Tvoj razvojni račun | `0x4D873AccBE117bD1cAf5d0A88e933164420fdC78` |
+| To | Odredište objave | Contract Creation (novi ugovor: `0xfdC049BF4F9263753ee71fe3b7D9C0D3d56D281f`) |
+| Value | ETH poslan u transakciji | 0 ETH |
+| Gas Used | Koliko je posla mreža napravila | 24.102.670 |
+| Gas Price | Cijena jedne jedinice gasa | 10 wei (`0,00000001 Gwei`) |
+| Transaction Fee | Gas Used × Gas Price | 0,0000000002410267 ETH |
+
+- Transakcija objave: https://sepolia.etherscan.io/tx/0x8c1c6d78e3403f9926ebe77a666023443f74ea200e35a0e4a1b942016202e2dd, blok 12242509, gas 24,102,670 , naknada 0.0000000002410267 ETH
+- Gas lokalno (Vježba 4): 1.463.256(novi:34.212.58), Gas na Sepoliji: 24.102.670  Zašto su isti ili
+različiti: različiti su jer se između 4 i 6 vježbe mijenjao ugovor, sad su bliži, ali još uvijek ima razlika
+- Događaji u transakciji dodjele: Transfer (index_topic_1 address from, index_topic_2 address to, uint256 tokens) i drugi neimenovani događaj
+- Greška ili prijedlog AI-ja koji sam odbio: X
+
+### Verifikacija koda
+
+✅ Contract verified successfully on Sourcify!
+
+  contracts/Iapp_klub_mladih.sol:ZTN
+  Explorer: https://sourcify.dev/server/repo-ui/11155111/0xfdC049BF4F9263753ee71fe3b7D9C0D3d56D281f
 
 
