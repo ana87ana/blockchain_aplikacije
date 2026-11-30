@@ -133,7 +133,7 @@ gasa od objave?
 - Što je AI napravio drugačije nego što sam očekivao: Pokušavao je mijenjati kod umjesto da je samo objasnio greške
 - Što sam dodao u AGENTS.md: Ništa 
 - Provjera: npx hardhat test
-- Commit: 
+- Commit: 4b72fefeeca9b7317192cad97d1054864ad14fe0
 
 ### Objava na Sepoliji
 - Token: `0xfdC049BF4F9263753ee71fe3b7D9C0D3d56D281f` ([Etherscan](https://sepolia.etherscan.io/address/0xfdC049BF4F9263753ee71fe3b7D9C0D3d56D281f))
