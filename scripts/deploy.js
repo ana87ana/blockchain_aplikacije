@@ -1,10 +1,19 @@
 import { network } from "hardhat";
 
-const { ethers } = await network.connect();
-const [administrator] = await ethers.getSigners();
+const { ethers, networkName } = await network.connect();
+const [vlasnik] = await ethers.getSigners();
 
-const token = await ethers.deployContract("ZTN", [administrator.address]);
+console.log("Mreza:", networkName, "| racun:", vlasnik.address);
+console.log("Saldo:", ethers.formatEther(await ethers.provider.getBalance(vlasnik.address)), "ETH");
+
+const token = await ethers.deployContract("ZTN", [vlasnik.address]);
+console.log("Transakcija objave:", token.deploymentTransaction().hash);
 await token.waitForDeployment();
 
-console.log("Token objavljen na adresi:", await token.getAddress());
-console.log("Administrator:", await token.administrator());
+const adresa = await token.getAddress();
+console.log("Token objavljen na adresi:", adresa);
+
+if (networkName === "sepolia") {
+console.log("Etherscan:",
+`https://sepolia.etherscan.io/address/${adresa}`);
+}

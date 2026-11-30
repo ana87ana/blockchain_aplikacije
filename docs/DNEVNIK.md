@@ -126,4 +126,18 @@ gasa od objave?
 - Privatnost: Lozinke, kodove za popust i osobne podatke ne spremam u ugovor jer je stanje blockchaina javno čitljivo, čak i za varijable označene kao `private`.
 - Commit: f00da12416c83f53e0eb9d9c3191d6aea4bafa40
 
+## T6 — Objava na Sepoliji(30.11.2026.)
+- Cilj termina: 
+- Najkorisniji prompt (kopiran u cijelosti): 
+- Što je AI napravio dobro: 
+- Što je AI napravio drugačije nego što sam očekivao: 
+- Što sam dodao u AGENTS.md: 
+- Provjera: 
+- Commit: 
+
+### Objava na Sepoliji
+- Token: `0xfdC049BF4F9263753ee71fe3b7D9C0D3d56D281f` ([Etherscan](https://sepolia.etherscan.io/address/0xfdC049BF4F9263753ee71fe3b7D9C0D3d56D281f))
+- Transakcija objave: [0x8c1c6d78e3403f9926ebe77a666023443f74ea200e35a0e4a1b94](https://sepolia.etherscan.io/address/0x8c1c6d78e3403f9926ebe77a666023443f74ea200e35a0e4a1b94)
+- Prva dodjela bodova: [0x3aa034433e45943bf304d1d7820b187195cc408d48fec1553d839631c3a67d42](https://sepolia.etherscan.io/tx/0x3aa034433e45943bf304d1d7820b187195cc408d48fec1553d839631c3a67d42)
+
 

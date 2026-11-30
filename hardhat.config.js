@@ -1,5 +1,6 @@
-import { defineConfig } from "hardhat/config";
+import { defineConfig, configVariable } from "hardhat/config";
 import hardhatToolboxMochaEthers from "@nomicfoundation/hardhat-toolbox-mocha-ethers";
+
 
 const networks = {
   localhost: { type: "http", url: "http://127.0.0.1:8545" },
@@ -17,5 +18,14 @@ if (process.env.SEPOLIA_RPC_URL) {
 export default defineConfig({
   plugins: [hardhatToolboxMochaEthers],
   solidity: "0.8.24",
-  networks,
+  networks: {
+    localhost: { type: "http", url: "http://127.0.0.1:8545" },
+    sepolia: {
+      type: "http",
+      chainType: "l1",
+      url: configVariable("SEPOLIA_RPC_URL"),
+      accounts: [configVariable("SEPOLIA_PRIVATE_KEY")],
+      },
+    },
 });
+
