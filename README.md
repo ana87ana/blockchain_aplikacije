@@ -38,3 +38,15 @@ npm run dev
 ```
 
 Poveži MetaMask na Ethereum Sepolia. Sučelje učitava prijedloge i stanje tokena s ugovora te omogućuje predlaganje, glasanje, prijenose ZTN-a i administratorske radnje. Za svaku transakciju potreban je Sepolia ETH za mrežnu naknadu.
+
+### Objava na Sepoliji
+
+- Token: `0xfdC049BF4F9263753ee71fe3b7D9C0D3d56D281f` ([Etherscan](https://sepolia.etherscan.io/address/0xfdC049BF4F9263753ee71fe3b7D9C0D3d56D281f))
+- Transakcija objave: [0x8c1c6d78e3403f9926ebe77a666023443f74ea200e35a0e4a1b942016202e2dd](https://sepolia.etherscan.io/tx/0x8c1c6d78e3403f9926ebe77a666023443f74ea200e35a0e4a1b942016202e2dd)
+- Prva dodjela bodova: [0x3aa034433e45943bf304d1d7820b187195cc408d48fec1553d839631c3a67d42](https://sepolia.etherscan.io/tx/0x3aa034433e45943bf304d1d7820b187195cc408d48fec1553d839631c3a67d42)
+
+### Verifikacija koda
+
+- Blockscout: [Verificirani ugovor ZTN](https://eth-sepolia.blockscout.com/address/0xfdC049BF4F9263753ee71fe3b7D9C0D3d56D281f?tab=contract). Kartica **Contract** prikazuje Solidity kod s oznakom **Contract source code verified (exact match)**.
+- Na kartici **Contract** > **Read/Write contract**, poziv `balanceOf(0x73D927F74F716205b59693A26dC610B4c91de90A)` vraća `10` za člana kojem je izvršena [prva dodjela bodova](https://sepolia.etherscan.io/tx/0x3aa034433e45943bf304d1d7820b187195cc408d48fec1553d839631c3a67d42).
+- Sourcify: [Verificirani ugovor ZTN](https://sourcify.dev/server/repo-ui/11155111/0xfdC049BF4F9263753ee71fe3b7D9C0D3d56D281f) — `contracts/Iapp_klub_mladih.sol:ZTN`.

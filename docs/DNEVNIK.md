@@ -165,3 +165,16 @@ različiti: različiti su jer se između 4 i 6 vježbe mijenjao ugovor, sad su b
   Explorer: https://sourcify.dev/server/repo-ui/11155111/0xfdC049BF4F9263753ee71fe3b7D9C0D3d56D281f
 
 
+## T7 — Web sučelje: novčanik i čitanje(07.12.2026.)
+- Cilj termina: Dodati web sučelje u Vueu koje se spaja na MetaMask i čita podatke s lanca: saldo, ulogu i povijest dodjela
+- Najkorisniji prompt (kopiran u cijelosti): 
+- Što je AI napravio dobro: 
+- Što je AI napravio drugačije nego što sam očekivao: 
+- Što sam dodao u AGENTS.md: 
+- Provjera:
+  - Točni podaci (`npx hardhat run scripts\izvezi-za-sucelje.js --network sepolia`): JSON je zapisan u `frontend/src/ugovori/ZTN.json`; `chainId: 11155111`, `blokObjave: 12242509`, ABI: 43 stavke. Ispis je sadržavao upozorenje o zastarijevanju `network.connect()`, ali je skripta uspješno završila.
+  - Pogrešna adresa (`npx hardhat run scripts\izvezi-za-sucelje.js --network sepolia`): `Error: Ugovor ZTN ne postoji na mrezi sepolia (chainId 11155111) na adresi 0xfdC049BF4F9263753ee71fe3b7D9C0D4d56D281f.` Skripta se prekinula prije zapisivanja JSON-a.
+  - Bez `--network sepolia` (`npx hardhat run scripts\izvezi-za-sucelje.js`): `Error: Ugovor ZTN ne postoji na mrezi default (chainId 31337) na adresi 0xfdC049BF4F9263753ee71fe3b7D9C0D3d56D281f.` Skripta se prekinula prije zapisivanja JSON-a.
+- Commit: 
+
+
