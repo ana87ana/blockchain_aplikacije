@@ -218,7 +218,7 @@ i kako sam to našao: Nije korišten ethers v5 ni provider u Pinia storeu. Isprv
   - Povijest se učitava od bloka objave iz `ZTN.json`. Frontend build (`npm run build` u `frontend/`) prolazi.
   - Čitanje salda ne otvara MetaMask jer je riječ o read-only pozivu ugovora (`eth_call`), bez potpisivanja ili slanja transakcije.
 
-- Commit: 
+- Commit: 0c963de9243dba974a28b86b58862c83869d091a
 
 
 
