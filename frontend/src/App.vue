@@ -1,38 +1,33 @@
 <script setup>
-import { computed, onMounted, onUnmounted, ref } from 'vue'
-import { isAddress } from 'ethers'
+import { computed, onMounted, ref, watch } from 'vue'
+import { storeToRefs } from 'pinia'
 import { useProposalStore } from './stores/proposals'
-import {
-  formatZTNAmount,
-  getZTNContract,
-  parseZTNAmount,
-  ZTN_ADDRESS,
-} from './contracts'
-import {
-  connectWallet as connectMetaMask,
-  getProvider,
-  getSigner,
-  getWalletState,
-  isMetaMaskAvailable,
-  SEPOLIA_CHAIN_ID,
-  switchToSepolia as switchMetaMaskToSepolia,
-} from './wallet'
+import { useNovcanikStore } from './stores/novcanik'
+import { useUgovorStore } from './stores/ugovor'
 
 const proposalStore = useProposalStore()
+const novcanikStore = useNovcanikStore()
+const ugovorStore = useUgovorStore()
+const {
+  adresa: account,
+  chainId,
+  saldo: tokenBalanceUnits,
+  jeAdmin,
+  greska: walletError,
+  povijestDodjela,
+  expectedChainId,
+} = storeToRefs(novcanikStore)
+const {
+  tokenBalance,
+  totalSupply,
+  contractError,
+  actionError,
+  successMessage,
+  isSubmitting,
+} = storeToRefs(ugovorStore)
 const selectedFilter = ref('all')
 const searchQuery = ref('')
-const account = ref('')
-const chainId = ref(0n)
-const administrator = ref('')
-const tokenBalanceUnits = ref(0n)
-const tokenBalance = ref('0')
-const totalSupply = ref('0')
-const walletError = ref('')
-const contractError = ref('')
-const actionError = ref('')
-const successMessage = ref('')
 const isConnecting = ref(false)
-const isSubmitting = ref(false)
 
 const proposalTitle = ref('')
 const proposalDescription = ref('')
@@ -48,11 +43,8 @@ const transferRecipient = ref('')
 const transferAmount = ref('')
 const newAdministrator = ref('')
 
-const isOnSepolia = computed(() => chainId.value === SEPOLIA_CHAIN_ID)
-const isAdministrator = computed(
-  () => Boolean(account.value && administrator.value) &&
-    account.value.toLowerCase() === administrator.value.toLowerCase(),
-)
+const isOnSepolia = computed(() => chainId.value === expectedChainId.value)
+const isAdministrator = computed(() => Boolean(account.value && jeAdmin.value))
 const shortAccount = computed(() =>
   account.value ? `${account.value.slice(0, 6)}...${account.value.slice(-4)}` : '',
 )
@@ -78,273 +70,84 @@ const visibleProposals = computed(() => {
   })
 })
 
-function getErrorMessage(error) {
-  if (error?.code === 4001 || error?.code === 'ACTION_REJECTED') {
-    return 'Zahtjev je odbijen u MetaMasku.'
-  }
-  if (error?.code === -32002) {
-    return 'MetaMask već obrađuje zahtjev. Otvori MetaMask i dovrši ga.'
-  }
-  if (error?.code === 4902) {
-    return 'Sepolia mreža nije dodana u MetaMask. Dodaj je pa pokušaj ponovno.'
-  }
-  return error?.reason || error?.shortMessage || error?.message ||
-    'Došlo je do pogreške pri komunikaciji s MetaMaskom.'
-}
-
-async function refreshContractData() {
-  contractError.value = ''
-  if (!ZTN_ADDRESS) {
-    contractError.value = 'Adresa ugovora nije postavljena. Postavi VITE_ZTN_CONTRACT_ADDRESS u frontend/.env.'
-    return
-  }
-  if (!isMetaMaskAvailable()) {
-    contractError.value = 'Za pregled podataka ugovora instaliraj MetaMask.'
-    return
-  }
-  if (!isOnSepolia.value) {
-    contractError.value = 'Poveži MetaMask i prebaci se na Sepolia mrežu za pristup ugovoru.'
-    return
-  }
-
-  try {
-    const provider = getProvider()
-    const contract = getZTNContract(provider)
-    const [admin, supply, balance] = await Promise.all([
-      contract.administrator(),
-      contract.totalSupply(),
-      account.value ? contract.balanceOf(account.value) : 0n,
-    ])
-    const currentBlock = await provider.getBlock('latest')
-    administrator.value = admin
-    totalSupply.value = formatZTNAmount(supply)
-    tokenBalanceUnits.value = balance
-    tokenBalance.value = formatZTNAmount(balance)
-    await proposalStore.load(contract, account.value, currentBlock.timestamp)
-  } catch (error) {
-    contractError.value = getErrorMessage(error)
-  }
-}
-
 async function refreshWallet() {
-  if (!isMetaMaskAvailable()) {
-    contractError.value = 'Za povezivanje s Ethereum Sepolia mrežom instaliraj MetaMask.'
-    return
-  }
-
-  try {
-    const wallet = await getWalletState()
-    account.value = wallet.account
-    chainId.value = wallet.chainId
-    await refreshContractData()
-  } catch (error) {
-    walletError.value = getErrorMessage(error)
-  }
+  await novcanikStore.osvjezi()
+  await ugovorStore.osvjeziPodatke()
 }
 
 async function connectWallet() {
   walletError.value = ''
   isConnecting.value = true
   try {
-    const wallet = await connectMetaMask()
-    account.value = wallet.account
-    chainId.value = wallet.chainId
-    if (!wallet.account) {
-      walletError.value = 'MetaMask nije vratio odabrani račun. Pokušaj ponovno.'
-      return
-    }
-    await refreshContractData()
-  } catch (error) {
-    walletError.value = getErrorMessage(error)
+    await novcanikStore.spoji()
+    await ugovorStore.osvjeziPodatke()
   } finally {
     isConnecting.value = false
   }
 }
 
 async function switchToSepolia() {
-  walletError.value = ''
-  try {
-    chainId.value = await switchMetaMaskToSepolia()
-    await refreshContractData()
-  } catch (error) {
-    walletError.value = getErrorMessage(error)
-  }
-}
-
-async function submitTransaction(method, args, message) {
-  actionError.value = ''
-  successMessage.value = ''
-  if (!account.value) {
-    actionError.value = 'Prvo poveži svoj MetaMask novčanik.'
-    return false
-  }
-  if (!isOnSepolia.value) {
-    actionError.value = 'Za slanje transakcije prebaci MetaMask na Sepolia mrežu.'
-    return false
-  }
-  if (!ZTN_ADDRESS) {
-    actionError.value = 'Adresa ZTN ugovora nije postavljena.'
-    return false
-  }
-
-  isSubmitting.value = true
-  try {
-    const contract = getZTNContract(await getSigner())
-    const transaction = await contract[method](...args)
-    await transaction.wait()
-    successMessage.value = message
-    await refreshContractData()
-    return true
-  } catch (error) {
-    actionError.value = getErrorMessage(error)
-    return false
-  } finally {
-    isSubmitting.value = false
-  }
+  await novcanikStore.prebaciNaSepoliju()
+  await ugovorStore.osvjeziPodatke()
 }
 
 async function createProposal() {
-  if (await submitTransaction(
-    'predloziInicijativu',
-    [proposalTitle.value, proposalDescription.value],
-    'Ekološka inicijativa uspješno je predložena.',
-  )) {
+  if (await ugovorStore.createProposal(proposalTitle.value, proposalDescription.value)) {
     proposalTitle.value = ''
     proposalDescription.value = ''
   }
 }
 
 async function vote(proposal, option) {
-  await submitTransaction(
-    'glasaj',
-    [proposal.id, option],
-    'Glas je zabilježen, a 1 ZTN potrošen.',
-  )
+  await ugovorStore.vote(proposal.id, option)
 }
 
 async function confirmParticipation() {
-  if (!isAddress(participationAddress.value.trim())) {
-    actionError.value = 'Unesi valjanu adresu člana.'
-    return
-  }
-  let id
-  try {
-    id = BigInt(initiativeId.value)
-    if (id < 0n) throw new Error('invalid')
-  } catch {
-    actionError.value = 'Unesi valjani nenegativni ID inicijative.'
-    return
-  }
-  if (await submitTransaction(
-    'potvrdiSudjelovanje',
-    [participationAddress.value.trim(), id],
-    'Sudjelovanje je potvrđeno i članu je dodijeljeno 10 ZTN.',
-  )) {
+  if (await ugovorStore.confirmParticipation(participationAddress.value, initiativeId.value)) {
     participationAddress.value = ''
     initiativeId.value = ''
   }
 }
 
 async function grantTokens() {
-  if (!isAddress(grantAddress.value.trim())) {
-    actionError.value = 'Unesi valjanu adresu primatelja.'
-    return
-  }
-  try {
-    const amount = parseZTNAmount(grantAmount.value)
-    if (await submitTransaction(
-      'dodijeliZTN',
-      [grantAddress.value.trim(), amount, grantReason.value],
-      'Dodatni ZTN uspješno je dodijeljen.',
-    )) {
-      grantAddress.value = ''
-      grantAmount.value = ''
-      grantReason.value = ''
-    }
-  } catch (error) {
-    actionError.value = getErrorMessage(error)
+  if (await ugovorStore.grantTokens(grantAddress.value, grantAmount.value, grantReason.value)) {
+    grantAddress.value = ''
+    grantAmount.value = ''
+    grantReason.value = ''
   }
 }
 
 async function approveTransfer() {
-  if (!isAddress(approvalSender.value.trim()) || !isAddress(approvalRecipient.value.trim())) {
-    actionError.value = 'Unesi valjane adrese pošiljatelja i primatelja.'
-    return
-  }
-  try {
-    const amount = parseZTNAmount(approvalAmount.value)
-    if (await submitTransaction(
-      'odobriPrijenos',
-      [approvalSender.value.trim(), approvalRecipient.value.trim(), amount],
-      'Prijenos ZTN-a odobren je za jednokratnu upotrebu.',
-    )) {
-      approvalSender.value = ''
-      approvalRecipient.value = ''
-      approvalAmount.value = ''
-    }
-  } catch (error) {
-    actionError.value = getErrorMessage(error)
+  if (await ugovorStore.approveTransfer(
+    approvalSender.value,
+    approvalRecipient.value,
+    approvalAmount.value,
+  )) {
+    approvalSender.value = ''
+    approvalRecipient.value = ''
+    approvalAmount.value = ''
   }
 }
 
 async function transferTokens() {
-  if (!isAddress(transferRecipient.value.trim())) {
-    actionError.value = 'Unesi valjanu adresu primatelja.'
-    return
-  }
-  try {
-    const amount = parseZTNAmount(transferAmount.value)
-    if (await submitTransaction(
-      'transfer',
-      [transferRecipient.value.trim(), amount],
-      'Odobreni prijenos ZTN-a uspješno je izvršen.',
-    )) {
-      transferRecipient.value = ''
-      transferAmount.value = ''
-    }
-  } catch (error) {
-    actionError.value = getErrorMessage(error)
+  if (await ugovorStore.transferTokens(transferRecipient.value, transferAmount.value)) {
+    transferRecipient.value = ''
+    transferAmount.value = ''
   }
 }
 
 async function changeAdministrator() {
-  if (!isAddress(newAdministrator.value.trim())) {
-    actionError.value = 'Unesi valjanu adresu novog administratora.'
-    return
-  }
-  if (await submitTransaction(
-    'promijeniAdministratora',
-    [newAdministrator.value.trim()],
-    'Administratorska adresa uspješno je promijenjena.',
-  )) {
+  if (await ugovorStore.changeAdministrator(newAdministrator.value)) {
     newAdministrator.value = ''
   }
 }
 
-function handleAccountsChanged(accounts) {
-  account.value = accounts[0] || ''
-  refreshContractData()
-}
-
-function handleChainChanged(newChainId) {
-  chainId.value = BigInt(newChainId)
-  refreshContractData()
-}
-
 onMounted(() => {
-  if (!isMetaMaskAvailable()) {
-    refreshContractData()
-    return
-  }
-  window.ethereum.on('accountsChanged', handleAccountsChanged)
-  window.ethereum.on('chainChanged', handleChainChanged)
-  refreshWallet()
+  void refreshWallet()
 })
 
-onUnmounted(() => {
-  if (!isMetaMaskAvailable()) return
-  window.ethereum.removeListener('accountsChanged', handleAccountsChanged)
-  window.ethereum.removeListener('chainChanged', handleChainChanged)
+watch([account, chainId], () => {
+  void ugovorStore.osvjeziPodatke()
 })
 </script>
 
@@ -387,8 +190,9 @@ onUnmounted(() => {
         <div class="wallet-state">
           <span class="wallet-indicator" :class="{ 'wallet-indicator-connected': isOnSepolia }"></span>
           <span>
-            {{ account ? `${shortAccount} · ` : '' }}
-            {{ isOnSepolia ? 'Sepolia' : 'Novčanik nije spojen na Sepolia mrežu' }}
+            {{ account ? `Adresa: ${account} · ` : '' }}
+            {{ account ? `Uloga: ${isOnSepolia ? (isAdministrator ? 'administrator' : 'član') : 'nije dostupna'} · ` : '' }}
+            {{ isOnSepolia ? `Sepolia (chainId ${expectedChainId})` : 'Novčanik nije spojen na Sepolia mrežu' }}
           </span>
           <button v-if="account && !isOnSepolia" class="outline-button" type="button" @click="switchToSepolia">
             Prebaci na Sepolia
@@ -410,6 +214,56 @@ onUnmounted(() => {
         <div class="stat-item stat-item-status">
           <span class="stat-copy"><strong>{{ tokenBalance }} ZTN</strong><small>stanje tvog novčanika</small></span>
         </div>
+      </section>
+
+      <section class="grant-history-section" aria-labelledby="grant-history-title">
+        <div class="section-heading">
+          <div>
+            <div class="eyebrow section-eyebrow">TRANSPARENTNOST</div>
+            <h2 id="grant-history-title">Povijest dodatnih dodjela ZTN-a</h2>
+            <p>Dodjele su učitane iz događaja pametnog ugovora, najnovije prvo.</p>
+          </div>
+        </div>
+        <div v-if="account && isOnSepolia && povijestDodjela.length" class="history-table-wrapper">
+          <table class="history-table">
+            <thead>
+              <tr>
+                <th scope="col">Primatelj</th>
+                <th scope="col">Iznos</th>
+                <th scope="col">Razlog</th>
+                <th scope="col">Blok</th>
+                <th scope="col">Transakcija</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="(dodjela, index) in povijestDodjela" :key="`${dodjela.hashTransakcije}-${index}`">
+                <td>{{ dodjela.clan }}</td>
+                <td>{{ dodjela.iznos }} ZTN</td>
+                <td>{{ dodjela.razlog }}</td>
+                <td>{{ dodjela.brojBloka }}</td>
+                <td>
+                  <a
+                    :href="`https://sepolia.etherscan.io/tx/${dodjela.hashTransakcije}`"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    {{ dodjela.hashTransakcije }}
+                  </a>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p v-else-if="!account" class="history-empty">
+          Poveži MetaMask na Sepolia mreži za prikaz povijesti dodjela.
+        </p>
+        <p v-else-if="!isOnSepolia" class="history-empty">
+          Povijest dodjela dostupna je kada je MetaMask spojen na Sepolia mrežu.
+        </p>
+        <p v-else-if="walletError" class="history-empty transfer-error" role="alert">
+          Povijest dodjela nije učitana: {{ walletError }}
+        </p>
+        <p v-else class="history-empty">Još nema zabilježenih dodatnih dodjela.</p>
       </section>
 
       <section id="predlozi" class="proposal-form-section" aria-labelledby="create-title">

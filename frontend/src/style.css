@@ -474,6 +474,60 @@ p {
   font-size: 13px;
 }
 
+.grant-history-section {
+  padding: 48px 0 52px;
+  border-bottom: 1px solid var(--line);
+}
+
+.history-table-wrapper {
+  margin-top: 22px;
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--paper);
+}
+
+.history-table {
+  width: 100%;
+  min-width: 820px;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 13px;
+}
+
+.history-table th,
+.history-table td {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+
+.history-table th {
+  background: #f0f5f0;
+  color: var(--green-dark);
+  font-weight: 600;
+}
+
+.history-table tr:last-child td {
+  border-bottom: 0;
+}
+
+.history-table td:first-child,
+.history-table td:last-child {
+  overflow-wrap: anywhere;
+}
+
+.history-table a {
+  color: var(--green-dark);
+  text-decoration: underline;
+}
+
+.history-empty {
+  margin: 20px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
 .proposals-section {
   padding: 68px 0 72px;
   scroll-margin-top: 24px;

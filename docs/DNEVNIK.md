@@ -167,14 +167,59 @@ različiti: različiti su jer se između 4 i 6 vježbe mijenjao ugovor, sad su b
 
 ## T7 — Web sučelje: novčanik i čitanje(07.12.2026.)
 - Cilj termina: Dodati web sučelje u Vueu koje se spaja na MetaMask i čita podatke s lanca: saldo, ulogu i povijest dodjela
-- Najkorisniji prompt (kopiran u cijelosti): 
-- Što je AI napravio dobro: 
+
+- Najkorisniji prompt (kopiran u cijelosti): Radim Vue 3 sučelje (Vite, Pinia, Composition API, JavaScript) za svoj ERC-20
+token.
+U frontend/src/ugovori/ZTN.json su polja adresa, chainId, blokObjave i
+abi.
+Koristim ethers v6 i MetaMask. Napravi:
+1. frontend/src/blockchain.js: BrowserProvider nad window.ethereum, funkcija
+koja
+vraća ugovor samo za čitanje (Contract s providerom, bez signera).
+Provider drži
+u običnoj varijabli modula, NE u ref, reactive ni u Pinia storeu.
+2. frontend/src/stores/novcanik.js (Pinia, setup store): adresa, chainId,
+saldo,
+jeAdmin, greska; funkcija spoji() s eth_requestAccounts; osvjezi() koja
+provjeri
+chainId i tek onda čita saldo i ulogu; slušanje accountsChanged i
+chainChanged.
+U storeu su samo obični podaci (string, bigint, boolean), nikad ethers
+objekti.
+3. App.vue: gumb za spajanje, poruka kad MetaMask nije instaliran, poruka kad
+je
+chainId pogrešan (napiši koji se očekuje), prikaz adrese, salda i uloge.
+Ne dodaj slanje transakcija. Ne koristi ethers v5 (providers.Web3Provider) ni
+web3.js.
+
+- Što je AI napravio dobro: Konstanto me pitao podpitanja kako bi napravio točno ono što se traži
 - Što je AI napravio drugačije nego što sam očekivao: 
-- Što sam dodao u AGENTS.md: 
+- Što sam dodao u AGENTS.md: Ništa
 - Provjera:
   - Točni podaci (`npx hardhat run scripts\izvezi-za-sucelje.js --network sepolia`): JSON je zapisan u `frontend/src/ugovori/ZTN.json`; `chainId: 11155111`, `blokObjave: 12242509`, ABI: 43 stavke. Ispis je sadržavao upozorenje o zastarijevanju `network.connect()`, ali je skripta uspješno završila.
   - Pogrešna adresa (`npx hardhat run scripts\izvezi-za-sucelje.js --network sepolia`): `Error: Ugovor ZTN ne postoji na mrezi sepolia (chainId 11155111) na adresi 0xfdC049BF4F9263753ee71fe3b7D9C0D4d56D281f.` Skripta se prekinula prije zapisivanja JSON-a.
   - Bez `--network sepolia` (`npx hardhat run scripts\izvezi-za-sucelje.js`): `Error: Ugovor ZTN ne postoji na mrezi default (chainId 31337) na adresi 0xfdC049BF4F9263753ee71fe3b7D9C0D3d56D281f.` Skripta se prekinula prije zapisivanja JSON-a.
+
+- Funkcije blockchain.js:
+    - isMetaMaskAvailable: funkcija koja provjerava ako he MetaMask dostupan
+    - resetProvider: funkcija koja "zaboravlja" provider, tj. postavi ga na "undefined"
+    - getProvider: funkcija koja stvara i sprema provider za MetaMask
+    - getReadOnlyContract: funkcija koja stvara instancu ZTN pametnog ugovora za čitanje blockchain podataka
+
+### Vježba 7: sučelje, novčanik i čitanje
+
+- Što je AI napisao krivo ili zastarjelo (npr. ethers v5, provider u storeu)
+i kako sam to našao: Nije korišten ethers v5 ni provider u Pinia storeu. Isprva nije bilo jasno da se račun mijenja u MetaMasku, a ne u sučelju.
+- Provjera:
+  - Pogrešna mreža: sučelje prikazuje `Pogrešna mreža (chainId 59144). Očekuje se Sepolia (chainId 11155111).`; povratkom na Sepoliju podaci se vrate bez osvježavanja stranice.
+  - Administrator i drugi račun: uloga i saldo prikazuju se ispravno te se automatski promijene pri promjeni računa u MetaMasku.
+  - Saldo u sučelju i saldo na Blockscoutu za isti račun podudaraju se. Točna brojčana vrijednost nije zabilježena.
+  - Broj dodjela u tablici: 1. Na Etherscanu: 1 događaj `DodatniZTNdodijeljen`.
+  - Povijest se učitava od bloka objave iz `ZTN.json`. Frontend build (`npm run build` u `frontend/`) prolazi.
+  - Čitanje salda ne otvara MetaMask jer je riječ o read-only pozivu ugovora (`eth_call`), bez potpisivanja ili slanja transakcije.
+
 - Commit: 
+
+
 
 
