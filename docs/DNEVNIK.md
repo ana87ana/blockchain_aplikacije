@@ -254,9 +254,7 @@ i kako sam to našao: Nije korišten ethers v5 ni provider u Pinia storeu. Isprv
 - Zašto pokušaja s iznosom 99 nema na Etherscanu: Zato što je on odmah u početku zaustavljen jer je u kodu ograničenje
 - Što bi bilo da je provjera ovlasti samo u sučelju: Korisnik bi mogao zaobići sučelje i pozvati ugovor izravno, primjerice skriptom ili drugim sučeljem. Bez provjere u ugovoru mogao bi dodjeljivati ZTN; zato je provjera administratora u ugovoru nužna.
 
-
-
-- Commit:
+- Commit: 6e5b71f010a94e94468e43b9257517a29291bda3
 
 
 
