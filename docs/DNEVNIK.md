@@ -220,6 +220,29 @@ i kako sam to našao: Nije korišten ethers v5 ni provider u Pinia storeu. Isprv
 
 - Commit: 0c963de9243dba974a28b86b58862c83869d091a
 
+## T8 — Web sučelje: slanje transakcija(14.12.2026.)
+- Cilj termina: Omogući slanje transakcija unutar aplikacije
+- Najkorisniji prompt (kopiran u cijelosti): 
+- Što je AI napravio dobro: 
+- Što je AI napravio drugačije nego što sam očekivao: 
+- Što sam dodao u AGENTS.md:
+- Provjera:
+  - Unos: nevaljana adresa se odbija s porukom; iznos koji se ne može pretvoriti u BigInt javlja da mora biti cijeli broj. Ugovor se ne poziva prije provjere.
+  - Pisanje: tokenZaPisanje() se poziva neposredno prije slanja, a status prelazi redom potpis → cekanje → uspjeh ili greska.
+  - Potvrda: hash se sprema prije tx.wait(); poslije potvrde osvježavaju se saldo i povijest, a poruka uspjeha sadrži broj bloka.
+  - Greške: ACTION_REJECTED, e.reason, INSUFFICIENT_FUNDS i shortMessage obrađuju se zasebno/prema prioritetu.
+  - accountsChanged čisti status, hash i poruku prije osvježavanja računa. Ručni gasLimit/gasPrice nisu dodani.
+  - Administratorski obrazac za dodatnu dodjelu poziva slanjeTransakcije; iznos je pozitivan cijeli broj najmanjih jedinica ZTN-a, gumb je onemogućen tijekom potpisa/čekanja, a status, poruka i hash s Etherscan poveznicom prikazuju se ispod obrasca.
+  - Frontend build (`npm run build` u `frontend/`) prolazi.
+
+### Obrazac i ishodi
+ - Uspjeh: prvo prikazuje Status: cekanje i hash vrijednost, nakon toga prikazuje Status: uspjeh Transakcija je potvrđena u bloku 12334822 i hash vrijednost
+ - Ugovor odbija: pojavljuje se pop up greška
+ - Korisnik odbija: pokazuje Status: greska Zahtjev je odbijen u MetaMasku.
+ - Neispravan unos: pokazuje Status: greska Unesi valjanu adresu.
+ - Nije administrator: pokazuje Status: greska Samo administrator moze dodijeliti ZTN.
+ 
+- Commit:
 
 
 

@@ -16,6 +16,9 @@ const {
   greska: walletError,
   povijestDodjela,
   expectedChainId,
+  status: transactionStatus,
+  hash: transactionHash,
+  poruka: transactionMessage,
 } = storeToRefs(novcanikStore)
 const {
   tokenBalance,
@@ -45,6 +48,9 @@ const newAdministrator = ref('')
 
 const isOnSepolia = computed(() => chainId.value === expectedChainId.value)
 const isAdministrator = computed(() => Boolean(account.value && jeAdmin.value))
+const isTransactionPending = computed(() =>
+  transactionStatus.value === 'potpis' || transactionStatus.value === 'cekanje',
+)
 const shortAccount = computed(() =>
   account.value ? `${account.value.slice(0, 6)}...${account.value.slice(-4)}` : '',
 )
@@ -110,7 +116,11 @@ async function confirmParticipation() {
 }
 
 async function grantTokens() {
-  if (await ugovorStore.grantTokens(grantAddress.value, grantAmount.value, grantReason.value)) {
+  if (await novcanikStore.slanjeTransakcije('dodijeliZTN')(
+    grantAddress.value,
+    grantAmount.value,
+    grantReason.value,
+  )) {
     grantAddress.value = ''
     grantAmount.value = ''
     grantReason.value = ''
@@ -413,9 +423,30 @@ watch([account, chainId], () => {
           <form class="action-form" @submit.prevent="grantTokens">
             <h3>Dodatna dodjela</h3>
             <label class="form-field"><span>Adresa primatelja</span><input v-model="grantAddress" required placeholder="0x..." /></label>
-            <label class="form-field"><span>Iznos ZTN</span><input v-model="grantAmount" required inputmode="decimal" /></label>
+            <label class="form-field"><span>Iznos (cijeli broj najmanjih jedinica ZTN-a)</span><input v-model="grantAmount" required inputmode="numeric" pattern="[1-9][0-9]*" title="Unesi pozitivan cijeli broj." /></label>
             <label class="form-field"><span>Razlog</span><input v-model="grantReason" required maxlength="200" /></label>
-            <button class="primary-button" type="submit" :disabled="isSubmitting || !isOnSepolia">Dodijeli tokene</button>
+            <button class="primary-button" type="submit" :disabled="isTransactionPending || !isOnSepolia">
+              {{ transactionStatus === 'potpis' ? 'Potpiši u MetaMasku' : transactionStatus === 'cekanje' ? 'Čeka se potvrda' : 'Dodijeli tokene' }}
+            </button>
+            <p v-if="transactionStatus" class="action-feedback" role="status">
+              Status: {{ transactionStatus }}
+            </p>
+            <p
+              v-if="transactionMessage"
+              class="action-feedback"
+              :class="{ 'transfer-error': transactionStatus === 'greska' }"
+              :role="transactionStatus === 'greska' ? 'alert' : 'status'"
+            >
+              {{ transactionMessage }}
+            </p>
+            <p v-if="transactionHash" class="action-feedback transaction-hash">
+              Hash:
+              <a
+                :href="'https://sepolia.etherscan.io/tx/' + transactionHash"
+                target="_blank"
+                rel="noopener noreferrer"
+              >{{ transactionHash }}</a>
+            </p>
           </form>
           <form class="action-form" @submit.prevent="approveTransfer">
             <h3>Odobri prijenos</h3>

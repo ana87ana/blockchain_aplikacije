@@ -31,3 +31,8 @@ export function getProvider() {
 export function getReadOnlyContract() {
   return new Contract(DEPLOYMENT_ADDRESS, DEPLOYMENT_ABI, getProvider())
 }
+
+export async function tokenZaPisanje() {
+  const signer = await getProvider().getSigner()
+  return new Contract(DEPLOYMENT_ADDRESS, DEPLOYMENT_ABI, signer)
+}
