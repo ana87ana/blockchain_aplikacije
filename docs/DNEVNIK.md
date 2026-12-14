@@ -222,10 +222,11 @@ i kako sam to našao: Nije korišten ethers v5 ni provider u Pinia storeu. Isprv
 
 ## T8 — Web sučelje: slanje transakcija(14.12.2026.)
 - Cilj termina: Omogući slanje transakcija unutar aplikacije
-- Najkorisniji prompt (kopiran u cijelosti): 
-- Što je AI napravio dobro: 
-- Što je AI napravio drugačije nego što sam očekivao: 
-- Što sam dodao u AGENTS.md:
+- Najkorisniji prompt (kopiran u cijelosti): „U svom Vue 3 + Pinia + ethers v6 sučelju (frontend/src/blockchain.js i frontend/src/stores/novcanik.js iz prošle vježbe) dodaj slanje transakcije slanjeTransakcije(funkcija)(adresa, iznos, razlog) mog ugovora. Dodaj tokenZaPisanje() koji vraća Contract sa signerom; signer i ugovor ne spremaj u reaktivno stanje. Prikaži status, hash i poruku. Transakciju pošalji, pričekaj tx.wait(), osvježi saldo i povijest, pa prikaži broj bloka. Provjeri adresu s isAddress, iznos pretvori u BigInt, obradi odbijanje, revert, nedostatak ETH-a i ostale greške. Ne mijenjaj ugovor ni ethers verziju.”
+- Što je AI napravio dobro: Ugovor za pisanje koristi signer, dok čitanje ostaje na provideru. Hash se sprema prije čekanja potvrde, zatim se osvježavaju saldo i povijest. Nema ručno zadanih gas postavki
+- Što je AI napravio drugačije nego što sam očekivao: Početna verzija nije čistila transakcijski status, hash i poruku pri promjeni računa, a koraci nisu bili označeni komentarima
+- Što sam dodao u AGENTS.md: Ništa
+
 - Provjera:
   - Unos: nevaljana adresa se odbija s porukom; iznos koji se ne može pretvoriti u BigInt javlja da mora biti cijeli broj. Ugovor se ne poziva prije provjere.
   - Pisanje: tokenZaPisanje() se poziva neposredno prije slanja, a status prelazi redom potpis → cekanje → uspjeh ili greska.
@@ -242,6 +243,19 @@ i kako sam to našao: Nije korišten ethers v5 ni provider u Pinia storeu. Isprv
  - Neispravan unos: pokazuje Status: greska Unesi valjanu adresu.
  - Nije administrator: pokazuje Status: greska Samo administrator moze dodijeliti ZTN.
  
+| Polje | Što pronaći ili usporediti | Rezultat |
+|---|---|---|
+| From | Račun odabran u MetaMasku | 0x4D873AccBE117bD1cAf5d0A88e933164420fdC78 (adresa admina)|
+| To | Adresa ZTN tokena (ne Contract Creation) | 0x93872BdE7652373c87Afd53b6659054cCAb060D2 |
+| Input Data → Decode Input | Ime funkcije i argumenti iz obrasca | Input data sadrži: _permissionContexts, _modes, _executionCallDatas |
+| Logs | Događaji kao kod dodjele iz `dodijeli.js` (Vježba 6) | 3 loga: 1. Transfer (index_topic_1 address from, index_topic_2 address to, uint256 tokens), 2. DodatniZTNdodijeljen, 3. RedeemedDelegation (index_topic_1 address rootDelegator, index_topic_2 address redeemer, tuple delegation) - ima jedan više log nego u vježbi 6 |
+| Gas Used | Usporediti s `dodijeli.js`; prva dodjela i dulji razlog mogu koristiti više gasa |  615,629, vježba 6: : 686.981, količine nisu jako različite jer nije bilo previše promjena što se tiče ovog dijela|
+
+- Zašto pokušaja s iznosom 99 nema na Etherscanu: Zato što je on odmah u početku zaustavljen jer je u kodu ograničenje
+- Što bi bilo da je provjera ovlasti samo u sučelju: Korisnik bi mogao zaobići sučelje i pozvati ugovor izravno, primjerice skriptom ili drugim sučeljem. Bez provjere u ugovoru mogao bi dodjeljivati ZTN; zato je provjera administratora u ugovoru nužna.
+
+
+
 - Commit:
 
 
